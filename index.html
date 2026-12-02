@@ -5,12 +5,31 @@
   <title>Workforce Planning</title>
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
-    body { background: #F4EEFF; display: flex; align-items: center; justify-content: center; min-height: 100vh; font-family: -apple-system, BlinkMacSystemFont, sans-serif; }
-    #__bundler_loading { position: fixed; bottom: 20px; right: 20px; font: 13px/1.4 -apple-system, BlinkMacSystemFont, sans-serif; color: #666; background: #fff; padding: 8px 14px; border-radius: 8px; box-shadow: 0 1px 4px rgba(0,0,0,0.12); z-index: 10000; }
-    #__bundler_thumbnail { position: fixed; inset: 0; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; background: #F4EEFF; z-index: 9999; }
-    #__bundler_thumbnail svg { width: 100%; height: 100%; object-fit: contain; }
-    #__bundler_placeholder { color: #999; font-size: 14px; }
+    /* Loading shell: matches the app background (light #FAFAFA / dark #09090B) so page changes don't flash. */
+    html, body { background: #FAFAFA; }
+    html.wfp-dark, html.wfp-dark body { background: #09090B; }
+    body { min-height: 100vh; font-family: -apple-system, BlinkMacSystemFont, sans-serif; }
+    #__bundler_loading { display: none; }
+    #__bundler_thumbnail { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: inherit; z-index: 9999; }
+    #__wfp_spin { width: 22px; height: 22px; border-radius: 50%; border: 2px solid #E4E4E7; border-top-color: #71717A; opacity: 0; animation: wfp-in .3s ease .6s forwards, wfp-spin .8s linear infinite; }
+    html.wfp-dark #__wfp_spin { border-color: #3F3F46; border-top-color: #A1A1AA; }
+    @keyframes wfp-in { to { opacity: 1; } }
+    @keyframes wfp-spin { to { transform: rotate(360deg); } }
+    @media (prefers-reduced-motion: reduce) { #__wfp_spin { animation: wfp-in .3s ease .6s forwards; } }
   </style>
+  <script>
+    /* Pick the shell theme the same way the demo does: ?theme= first, then the saved demo setup. */
+    (function () {
+      try {
+        var t = new URLSearchParams(location.search).get('theme');
+        if (t !== 'light' && t !== 'dark') {
+          var saved = JSON.parse(localStorage.getItem('wfp-demo-v1') || 'null');
+          t = saved && saved.theme === 'dark' ? 'dark' : 'light';
+        }
+        if (t === 'dark') document.documentElement.className = 'wfp-dark';
+      } catch (e) {}
+    })();
+  </script>
   <noscript>
     <style>#__bundler_loading { display: none; }</style>
     <div style="position:fixed;bottom:12px;left:12px;font:13px/1.4 -apple-system,BlinkMacSystemFont,sans-serif;color:#999;background:rgba(255,255,255,0.9);padding:6px 12px;border-radius:6px;box-shadow:0 1px 4px rgba(0,0,0,0.08);z-index:10000;">
@@ -19,7 +38,7 @@
   </noscript>
 </head>
 <body>
-  <div id="__bundler_thumbnail"><svg viewBox="0 0 1200 800" xmlns="http://www.w3.org/2000/svg"><rect width="1200" height="800" fill="#F4EEFF"></rect><g stroke="#7160B4" stroke-width="10" stroke-linecap="round"><line x1="600" y1="400" x2="430" y2="270"></line><line x1="600" y1="400" x2="780" y2="280"></line><line x1="600" y1="400" x2="470" y2="560"></line><line x1="600" y1="400" x2="770" y2="540"></line></g><circle cx="600" cy="400" r="70" fill="#7160B4"></circle><circle cx="430" cy="270" r="44" fill="#A99BDB"></circle><circle cx="780" cy="280" r="36" fill="#A99BDB"></circle><circle cx="470" cy="560" r="30" fill="#A99BDB"></circle><circle cx="770" cy="540" r="26" fill="#A99BDB"></circle></svg></div>
+  <div id="__bundler_thumbnail" role="status" aria-label="Loading"><div id="__wfp_spin"></div></div>
   <div id="__bundler_loading">Unpacking...</div>
 
   <script>
